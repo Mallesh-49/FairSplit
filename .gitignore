@@ -1,0 +1,11 @@
+# Maven build output
+backend/target/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Runtime logs and compiled Java classes
+*.log
+*.class
