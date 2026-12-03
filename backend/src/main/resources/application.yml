@@ -7,7 +7,7 @@ spring:
   datasource:
     url: "${FAIRSPLIT_DB_URL:jdbc:mysql://localhost:3306/fairsplit?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}"
     username: ${FAIRSPLIT_DB_USERNAME:fairsplit_app}
-    password: ${FAIRSPLIT_DB_PASSWORD:}
+    password: ${FAIRSPLIT_DB_PASSWORD:Mallesh@123}
   jpa:
     open-in-view: false
     hibernate:
