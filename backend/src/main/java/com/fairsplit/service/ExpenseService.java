@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 @Service
@@ -53,7 +52,7 @@ public class ExpenseService {
             throw new IllegalArgumentException("Expense date is required.");
         }
 
-        String currency = normalizeCurrency(command.currency());
+        String currency = FinancialValues.normalizeCurrency(command.currency());
         ExpenseSplitCalculator.Calculation calculation = splitCalculator.calculate(
                 command.amount(),
                 command.splitType(),
@@ -121,11 +120,4 @@ public class ExpenseService {
         }
     }
 
-    private String normalizeCurrency(String currency) {
-        String normalized = currency == null ? "USD" : currency.toUpperCase(Locale.ROOT);
-        if (!normalized.matches("[A-Z]{3}")) {
-            throw new IllegalArgumentException("Currency must be a three-letter currency code.");
-        }
-        return normalized;
-    }
 }

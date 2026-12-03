@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface ExpenseSplitRepository extends JpaRepository<ExpenseSplit, ExpenseSplitId> {
 
+    List<ExpenseSplit> findAllByGroupId(Long groupId);
+
     List<ExpenseSplit> findAllById_ExpenseId(Long expenseId);
 
     List<ExpenseSplit> findAllByGroupIdAndId_UserId(Long groupId, Long userId);

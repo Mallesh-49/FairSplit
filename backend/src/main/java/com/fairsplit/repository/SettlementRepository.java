@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface SettlementRepository extends JpaRepository<Settlement, Long> {
 
+    List<Settlement> findAllByGroupIdOrderByCreatedAtDesc(Long groupId);
+
     List<Settlement> findAllByGroupIdAndStatusOrderByCreatedAtDesc(
             Long groupId,
             SettlementStatus status

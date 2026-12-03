@@ -14,7 +14,6 @@ import java.util.Set;
 @Component
 public class ExpenseSplitCalculator {
 
-    private static final int AMOUNT_SCALE = 4;
     private static final int PERCENTAGE_SCALE = 6;
     private static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
 
@@ -23,7 +22,7 @@ public class ExpenseSplitCalculator {
             ExpenseSplitType splitType,
             List<ExpenseParticipantInput> participants
     ) {
-        BigDecimal normalizedTotal = normalizeAmount(total, "Expense amount");
+        BigDecimal normalizedTotal = FinancialValues.normalizeAmount(total, "Expense amount");
         if (normalizedTotal.signum() <= 0) {
             throw new IllegalArgumentException("Expense amount must be positive.");
         }
@@ -68,7 +67,7 @@ public class ExpenseSplitCalculator {
 
         BigDecimal baseShare = total.divide(
                 BigDecimal.valueOf(participants.size()),
-                AMOUNT_SCALE,
+                FinancialValues.AMOUNT_SCALE,
                 RoundingMode.DOWN
         );
         BigDecimal remainder = total.subtract(baseShare.multiply(BigDecimal.valueOf(participants.size())));
@@ -90,7 +89,7 @@ public class ExpenseSplitCalculator {
             if (participant.shareAmount() == null || participant.sharePercentage() != null) {
                 throw new IllegalArgumentException("Custom splits require amounts and must not include percentages.");
             }
-            BigDecimal amount = normalizeAmount(participant.shareAmount(), "Custom share");
+            BigDecimal amount = FinancialValues.normalizeAmount(participant.shareAmount(), "Custom share");
             if (amount.signum() < 0) {
                 throw new IllegalArgumentException("Custom shares cannot be negative.");
             }
@@ -122,7 +121,7 @@ public class ExpenseSplitCalculator {
             }
             percentageTotal = percentageTotal.add(percentage);
             BigDecimal amount = total.multiply(percentage)
-                    .divide(ONE_HUNDRED, AMOUNT_SCALE, RoundingMode.DOWN);
+                    .divide(ONE_HUNDRED, FinancialValues.AMOUNT_SCALE, RoundingMode.DOWN);
             allocated = allocated.add(amount);
             shares.add(new CalculatedShare(participant.userId(), amount, percentage));
         }
@@ -140,21 +139,6 @@ public class ExpenseSplitCalculator {
             ));
         }
         return List.copyOf(shares);
-    }
-
-    private BigDecimal normalizeAmount(BigDecimal amount, String fieldName) {
-        if (amount == null) {
-            throw new IllegalArgumentException(fieldName + " is required.");
-        }
-        try {
-            BigDecimal normalized = amount.setScale(AMOUNT_SCALE, RoundingMode.UNNECESSARY);
-            if (normalized.precision() > 19) {
-                throw new IllegalArgumentException(fieldName + " exceeds the supported precision.");
-            }
-            return normalized;
-        } catch (ArithmeticException exception) {
-            throw new IllegalArgumentException(fieldName + " supports at most 4 decimal places.", exception);
-        }
     }
 
     private BigDecimal normalizePercentage(BigDecimal percentage) {
