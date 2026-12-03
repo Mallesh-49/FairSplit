@@ -5,9 +5,6 @@ business logic, and persistence in the backend; the React client will be added
 separately in a later phase.
 
 
-## safe pass
-## e4061ae2-4328-4599-9938-17fc6ed7101d
-
 ## Structure
 
 ```text
@@ -15,10 +12,14 @@ backend/
   pom.xml
   src/
     main/
-      java/com/fairsplit/FairSplitApplication.java
+      java/com/fairsplit/
+        FairSplitApplication.java
+        domain/
+        repository/
       resources/application.yml
     test/
       java/com/fairsplit/FairSplitApplicationTests.java
+      java/com/fairsplit/repository/GroupMemberRepositoryTests.java
       resources/application-test.yml
 ```
 
@@ -51,13 +52,19 @@ mvn spring-boot:run
 ```
 
 Spring Security is on the classpath, so Spring's temporary default security
-configuration protects endpoints until Phase 5 replaces it with FairSplit's
-JWT-based security. The health endpoint is `/actuator/health` and is also
-protected by that temporary configuration.
+configuration protects endpoints until it is replaced with FairSplit's
+authentication. The generated development password is logged at startup and
+must not be committed or used in production. The health endpoint is
+`/actuator/health` and is also protected by that temporary configuration.
 
 ## Current scope
 
-Phase 3 establishes the build, application entry point, configuration, and
-smoke test. The next phase adds JPA entities and repositories mapped to the
-database design. Do not set Hibernate to `create` or `update`; schema changes
-must be deliberate and reviewed against `database/schema.sql`.
+Phase 4 maps the database tables to JPA entities and Spring Data repositories.
+The SQL schema remains the source of truth for database constraints; the
+production profile uses Hibernate's `validate` mode and does not create or
+modify tables. The H2 test profile creates an isolated schema for tests.
+
+The next phase adds transactional services and business rules for groups,
+expenses, splits, settlements, and invitations. Do not set Hibernate to
+`create` or `update`; schema changes must be deliberate and reviewed against
+`database/schema.sql`.
