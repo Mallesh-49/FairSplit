@@ -4,6 +4,10 @@ This Maven project is the Spring Boot REST API. It keeps HTTP handling,
 business logic, and persistence in the backend; the React client will be added
 separately in a later phase.
 
+
+## safe pass
+## e4061ae2-4328-4599-9938-17fc6ed7101d
+
 ## Structure
 
 ```text
