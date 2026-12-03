@@ -34,14 +34,13 @@ public class ExpenseSplitCalculator {
             throw new IllegalArgumentException("At least one split participant is required.");
         }
 
-        List<ExpenseParticipantInput> ordered = participants.stream()
-                .peek(participant -> {
-                    if (participant == null || participant.userId() == null || participant.userId() <= 0) {
-                        throw new IllegalArgumentException("Each participant must have a valid user ID.");
-                    }
-                })
-                .sorted(Comparator.comparing(ExpenseParticipantInput::userId))
-                .toList();
+        List<ExpenseParticipantInput> ordered = new ArrayList<>(participants);
+        for (ExpenseParticipantInput participant : ordered) {
+            if (participant == null || participant.userId() == null || participant.userId() <= 0) {
+                throw new IllegalArgumentException("Each participant must have a valid user ID.");
+            }
+        }
+        ordered.sort(Comparator.comparing(ExpenseParticipantInput::userId));
         Set<Long> userIds = new HashSet<>();
         for (ExpenseParticipantInput participant : ordered) {
             if (!userIds.add(participant.userId())) {

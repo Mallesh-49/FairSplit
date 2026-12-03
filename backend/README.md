@@ -16,10 +16,12 @@ backend/
         FairSplitApplication.java
         domain/
         repository/
+        service/
       resources/application.yml
     test/
       java/com/fairsplit/FairSplitApplicationTests.java
       java/com/fairsplit/repository/GroupMemberRepositoryTests.java
+      java/com/fairsplit/service/
       resources/application-test.yml
 ```
 
@@ -60,12 +62,14 @@ must not be committed or used in production. The health endpoint is
 ## Current scope
 
 Phase 4 maps the database tables to JPA entities and Spring Data repositories.
-The current Phase 5 slice provides transactional group creation, adds the
-creator as an active owner, and checks active membership before returning
-group-scoped data. The SQL schema remains the source of truth for database
-constraints; production uses Hibernate's `validate` mode, while tests use an
-isolated H2 schema.
+Phase 5 currently includes transactional group creation, active-membership
+checks, expense creation, and equal, custom, and percentage split allocation.
+Amounts use four decimal places; rounding remainders go to the participant
+with the lowest user ID. The SQL schema remains the source of truth for
+database constraints; production uses Hibernate's `validate` mode, while tests
+use an isolated H2 schema.
 
-Next, add transactional services for expenses, splits, settlements, and
-invitations. Do not set Hibernate to `create` or `update`; schema changes must
-be deliberate and reviewed against `database/schema.sql`.
+Next, add transactional services for settlements and invitations, then expose
+the services through authenticated REST endpoints. Do not set Hibernate to
+`create` or `update`; schema changes must be deliberate and reviewed against
+`database/schema.sql`.

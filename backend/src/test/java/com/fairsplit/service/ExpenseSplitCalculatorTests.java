@@ -66,6 +66,21 @@ class ExpenseSplitCalculatorTests {
     }
 
     @Test
+    void customSplitPreservesExactFourDecimalShares() {
+        ExpenseSplitCalculator.Calculation calculation = calculator.calculate(
+                new BigDecimal("12.0000"),
+                ExpenseSplitType.CUSTOM,
+                List.of(
+                        new ExpenseParticipantInput(1L, new BigDecimal("5.1250"), null),
+                        new ExpenseParticipantInput(2L, new BigDecimal("6.8750"), null)
+                )
+        );
+
+        assertEquals(new BigDecimal("5.1250"), calculation.shares().get(0).amount());
+        assertEquals(new BigDecimal("6.8750"), calculation.shares().get(1).amount());
+    }
+
+    @Test
     void percentagesMustSumExactlyToOneHundredAtSixDecimalPlaces() {
         assertThrows(IllegalArgumentException.class, () -> calculator.calculate(
                 new BigDecimal("10.0000"),
