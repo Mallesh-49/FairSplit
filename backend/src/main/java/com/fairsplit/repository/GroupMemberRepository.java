@@ -11,7 +11,11 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, GroupM
 
     List<GroupMember> findAllById_GroupId(Long groupId);
 
+    List<GroupMember> findAllById_GroupIdAndStatus(Long groupId, MembershipStatus status);
+
     List<GroupMember> findAllById_UserIdAndStatus(Long userId, MembershipStatus status);
+
+    boolean existsById_GroupIdAndId_UserId(Long groupId, Long userId);
 
     boolean existsById_GroupIdAndId_UserIdAndStatus(
             Long groupId,

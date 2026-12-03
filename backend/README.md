@@ -60,11 +60,12 @@ must not be committed or used in production. The health endpoint is
 ## Current scope
 
 Phase 4 maps the database tables to JPA entities and Spring Data repositories.
-The SQL schema remains the source of truth for database constraints; the
-production profile uses Hibernate's `validate` mode and does not create or
-modify tables. The H2 test profile creates an isolated schema for tests.
+The current Phase 5 slice provides transactional group creation, adds the
+creator as an active owner, and checks active membership before returning
+group-scoped data. The SQL schema remains the source of truth for database
+constraints; production uses Hibernate's `validate` mode, while tests use an
+isolated H2 schema.
 
-The next phase adds transactional services and business rules for groups,
-expenses, splits, settlements, and invitations. Do not set Hibernate to
-`create` or `update`; schema changes must be deliberate and reviewed against
-`database/schema.sql`.
+Next, add transactional services for expenses, splits, settlements, and
+invitations. Do not set Hibernate to `create` or `update`; schema changes must
+be deliberate and reviewed against `database/schema.sql`.
