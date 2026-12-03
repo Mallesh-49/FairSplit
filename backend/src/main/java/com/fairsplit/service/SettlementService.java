@@ -104,11 +104,8 @@ public class SettlementService {
             throw new IllegalArgumentException("Settlement ID is required.");
         }
         groupService.getGroupForActiveMember(groupId, actorUserId);
-        Settlement settlement = settlementRepository.findById(settlementId)
+        Settlement settlement = settlementRepository.findByIdAndGroupIdForUpdate(settlementId, groupId)
                 .orElseThrow(() -> new EntityNotFoundException("Settlement was not found."));
-        if (!groupId.equals(settlement.getGroupId())) {
-            throw new EntityNotFoundException("Settlement was not found.");
-        }
         if (!actorUserId.equals(settlement.getFromUserId())
                 && !actorUserId.equals(settlement.getToUserId())) {
             throw new AccessDeniedException("Only a settlement party may change its status.");
