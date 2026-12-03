@@ -164,3 +164,17 @@ CREATE TABLE invitations (
         FOREIGN KEY (accepted_by_user_id) REFERENCES users (id)
         ON DELETE RESTRICT
 ) ENGINE = InnoDB;
+
+
+
+
+USE fairsplit;
+
+SHOW CREATE TABLE expenses;
+
+
+SELECT DATABASE();
+SHOW FULL COLUMNS FROM expenses LIKE 'currency';
+
+ALTER TABLE expenses
+MODIFY COLUMN currency VARCHAR(3);
