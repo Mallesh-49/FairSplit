@@ -64,13 +64,17 @@ must not be committed or used in production. The health endpoint is
 Phase 4 maps the database tables to JPA entities and Spring Data repositories.
 Phase 5 currently includes transactional group creation, active-membership
 checks, expense creation, deterministic split allocation, settlement status
-transitions, and currency-specific balances. Amounts use four decimal places;
-split rounding remainders go to the participant with the lowest user ID.
-Settlement completion and cancellation are limited to the sender or recipient,
-and only completed settlements affect balances. The SQL schema remains the
-source of truth for database constraints; production uses Hibernate's
-`validate` mode, while tests use an isolated H2 schema.
+transitions, currency-specific balances, and invitation handling. Amounts use
+four decimal places; split rounding remainders go to the participant with the
+lowest user ID. Settlement completion and cancellation are limited to the
+sender or recipient, and only completed settlements affect balances.
+Invitations can be email-bound or open, last 15 days, and may be managed only by
+active owners/admins. Invitation tokens are returned only at creation and are
+stored as SHA-256 hashes; accepting an invitation reactivates a former member
+with their existing role. The SQL schema remains the source of truth for
+database constraints; production uses Hibernate's `validate` mode, while tests
+use an isolated H2 schema.
 
-Next, add transactional invitation handling and expose the services through
-authenticated REST endpoints. Do not set Hibernate to `create` or `update`;
-schema changes must be deliberate and reviewed against `database/schema.sql`.
+Next, expose the services through authenticated REST endpoints. Do not set
+Hibernate to `create` or `update`; schema changes must be deliberate and
+reviewed against `database/schema.sql`.
