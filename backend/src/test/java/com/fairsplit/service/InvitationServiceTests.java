@@ -64,6 +64,8 @@ class InvitationServiceTests {
         byte[] rawToken = Base64.getUrlDecoder().decode(created.token());
         byte[] expectedHash = MessageDigest.getInstance("SHA-256").digest(rawToken);
         assertEquals("invitee@example.test", created.invitedEmail());
+        assertEquals("http://localhost:5173/#invite=" + created.token(), created.invitationUrl());
+        assertFalse(created.emailSent());
         assertTrue(created.expiresAt().isAfter(beforeCreation.plusDays(15).minusSeconds(1)));
         assertFalse(created.expiresAt().isAfter(afterCreation.plusDays(15).plusSeconds(1)));
         assertArrayEquals(expectedHash, stored.getTokenHash());
@@ -146,7 +148,7 @@ class InvitationServiceTests {
     }
 
     @Test
-    void reactivatesFormerMemberAndPreservesTheirRoleForOpenInvitation() {
+    void reactivatesFormerMemberAsRegularMemberForOpenInvitation() {
         User owner = createUser("owner@example.test");
         User formerMember = createUser("former@example.test");
         ExpenseGroup group = groupService.createGroup(owner.getId(), "Trip", null);
@@ -159,7 +161,7 @@ class InvitationServiceTests {
                 new GroupMemberId(group.getId(), formerMember.getId())
         ).orElseThrow();
         assertEquals(MembershipStatus.ACTIVE, membership.getStatus());
-        assertEquals(GroupRole.ADMIN, membership.getRole());
+        assertEquals(GroupRole.MEMBER, membership.getRole());
     }
 
     @Test

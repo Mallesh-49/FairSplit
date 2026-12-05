@@ -1,0 +1,79 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #23332a;
+  background: #f5f7f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --ink: #23332a;
+  --muted: #78827b;
+  --line: #e6e9e3;
+  --paper: #ffffff;
+  --canvas: #f5f7f2;
+  --green: #2f6449;
+  --green-deep: #1d4734;
+  --green-soft: #e8f2e9;
+  --coral: #e9876c;
+  --shadow-card: 0 12px 32px rgb(34 54 41 / 5%);
+
+  color-scheme: light;
+  font-weight: 400;
+}
+
+:root[data-theme="dark"] {
+  color: #f4f4f5;
+  background: #000;
+
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: #292929;
+  --paper: #0b0b0b;
+  --canvas: #000;
+  --green: #5da874;
+  --green-deep: #3d8154;
+  --green-soft: #14251a;
+  --shadow-card: 0 12px 32px rgb(0 0 0 / 35%);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgb(75 132 95 / 32%);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #fff;
+  background: #477a59;
+}
+
+#root {
+  min-height: 100vh;
+}

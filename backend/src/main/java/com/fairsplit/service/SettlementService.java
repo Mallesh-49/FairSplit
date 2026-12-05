@@ -4,6 +4,7 @@ import com.fairsplit.domain.GroupMember;
 import com.fairsplit.domain.Settlement;
 import com.fairsplit.domain.enums.MembershipStatus;
 import com.fairsplit.domain.enums.SettlementStatus;
+import com.fairsplit.domain.enums.GroupActivityType;
 import com.fairsplit.repository.GroupMemberRepository;
 import com.fairsplit.repository.SettlementRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -23,15 +24,18 @@ public class SettlementService {
     private final SettlementRepository settlementRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final GroupService groupService;
+    private final GroupActivityService groupActivityService;
 
     public SettlementService(
             SettlementRepository settlementRepository,
             GroupMemberRepository groupMemberRepository,
-            GroupService groupService
+            GroupService groupService,
+            GroupActivityService groupActivityService
     ) {
         this.settlementRepository = settlementRepository;
         this.groupMemberRepository = groupMemberRepository;
         this.groupService = groupService;
+        this.groupActivityService = groupActivityService;
     }
 
     @Transactional
@@ -75,7 +79,14 @@ public class SettlementService {
         settlement.setCurrency(currency);
         settlement.setNote(command.note());
         settlement.setStatus(SettlementStatus.PENDING);
-        return settlementRepository.save(settlement);
+        Settlement saved = settlementRepository.save(settlement);
+        groupActivityService.record(
+                command.groupId(),
+                recorderUserId,
+                GroupActivityType.SETTLEMENT_RECORDED,
+                "Recorded a settlement of " + amount + " " + currency
+        );
+        return saved;
     }
 
     @Transactional
@@ -83,6 +94,12 @@ public class SettlementService {
         Settlement settlement = getPendingSettlementForParty(actorUserId, groupId, settlementId);
         settlement.setStatus(SettlementStatus.COMPLETED);
         settlement.setSettledAt(LocalDateTime.now(Clock.systemUTC()));
+        groupActivityService.record(
+                groupId,
+                actorUserId,
+                GroupActivityType.SETTLEMENT_COMPLETED,
+                "Completed a settlement of " + settlement.getAmount() + " " + settlement.getCurrency()
+        );
         return settlement;
     }
 
@@ -90,6 +107,12 @@ public class SettlementService {
     public Settlement cancelSettlement(Long actorUserId, Long groupId, Long settlementId) {
         Settlement settlement = getPendingSettlementForParty(actorUserId, groupId, settlementId);
         settlement.setStatus(SettlementStatus.CANCELLED);
+        groupActivityService.record(
+                groupId,
+                actorUserId,
+                GroupActivityType.SETTLEMENT_CANCELLED,
+                "Cancelled a settlement of " + settlement.getAmount() + " " + settlement.getCurrency()
+        );
         return settlement;
     }
 

@@ -7,10 +7,12 @@ import com.fairsplit.domain.User;
 import com.fairsplit.domain.enums.GroupRole;
 import com.fairsplit.domain.enums.InvitationStatus;
 import com.fairsplit.domain.enums.MembershipStatus;
+import com.fairsplit.domain.enums.GroupActivityType;
 import com.fairsplit.repository.GroupMemberRepository;
 import com.fairsplit.repository.InvitationRepository;
 import com.fairsplit.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,15 +36,24 @@ public class InvitationService {
     private final InvitationRepository invitationRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final UserRepository userRepository;
+    private final InvitationEmailService invitationEmailService;
+    private final GroupActivityService groupActivityService;
+    private final String appBaseUrl;
 
     public InvitationService(
             InvitationRepository invitationRepository,
             GroupMemberRepository groupMemberRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            InvitationEmailService invitationEmailService,
+            GroupActivityService groupActivityService,
+            @Value("${fairsplit.app.base-url:http://localhost:5173}") String appBaseUrl
     ) {
         this.invitationRepository = invitationRepository;
         this.groupMemberRepository = groupMemberRepository;
         this.userRepository = userRepository;
+        this.invitationEmailService = invitationEmailService;
+        this.groupActivityService = groupActivityService;
+        this.appBaseUrl = appBaseUrl.replaceAll("/+$", "");
     }
 
     @Transactional
@@ -64,12 +75,26 @@ public class InvitationService {
         invitation.setExpiresAt(expiresAt);
 
         Invitation saved = invitationRepository.save(invitation);
+        String invitationUrl = appBaseUrl + "/#invite=" + token;
+        boolean emailSent = invitationEmailService.sendInvitation(
+                normalizedEmail,
+                invitationUrl,
+                expiresAt
+        );
+        groupActivityService.record(
+                groupId,
+                creatorUserId,
+                GroupActivityType.INVITATION_CREATED,
+                "Created a group invitation"
+        );
         return new CreatedInvitation(
                 saved.getId(),
                 saved.getGroupId(),
                 saved.getInvitedEmail(),
                 token,
-                saved.getExpiresAt()
+                saved.getExpiresAt(),
+                invitationUrl,
+                emailSent
         );
     }
 
@@ -103,6 +128,12 @@ public class InvitationService {
             invitation.setStatus(InvitationStatus.EXPIRED);
         } else {
             invitation.setStatus(InvitationStatus.REVOKED);
+            groupActivityService.record(
+                    groupId,
+                    actorUserId,
+                    GroupActivityType.INVITATION_REVOKED,
+                    "Revoked a group invitation"
+            );
         }
         return toSummary(invitation);
     }
@@ -147,12 +178,21 @@ public class InvitationService {
             newMembership.setRole(GroupRole.MEMBER);
             return newMembership;
         });
+        if (membership.getStatus() == MembershipStatus.LEFT) {
+            membership.setRole(GroupRole.MEMBER);
+        }
         membership.setStatus(MembershipStatus.ACTIVE);
         groupMemberRepository.save(membership);
 
         invitation.setAcceptedByUserId(acceptingUserId);
         invitation.setAcceptedAt(currentTime);
         invitation.setStatus(InvitationStatus.ACCEPTED);
+        groupActivityService.record(
+                invitation.getGroupId(),
+                acceptingUserId,
+                GroupActivityType.INVITATION_ACCEPTED,
+                "Joined the group using an invitation"
+        );
         return new InvitationAcceptance(
                 invitation.getId(),
                 invitation.getGroupId(),

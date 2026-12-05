@@ -7,7 +7,17 @@ spring:
   datasource:
     url: "${FAIRSPLIT_DB_URL:jdbc:mysql://localhost:3306/fairsplit?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}"
     username: ${FAIRSPLIT_DB_USERNAME:fairsplit_app}
-    password: ${FAIRSPLIT_DB_PASSWORD:}
+    password: ${FAIRSPLIT_DB_PASSWORD}
+  mail:
+    host: ${FAIRSPLIT_SMTP_HOST:}
+    port: ${FAIRSPLIT_SMTP_PORT:587}
+    username: ${FAIRSPLIT_SMTP_USERNAME:}
+    password: ${FAIRSPLIT_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${FAIRSPLIT_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${FAIRSPLIT_SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${FAIRSPLIT_SMTP_STARTTLS:true}
+      mail.smtp.ssl.enable: ${FAIRSPLIT_SMTP_SSL_ENABLED:false}
   jpa:
     open-in-view: false
     hibernate:
@@ -25,3 +35,13 @@ management:
   endpoint:
     health:
       show-details: never
+
+fairsplit:
+  app:
+    base-url: ${FAIRSPLIT_APP_URL:http://localhost:5173}
+  mail:
+    enabled: ${FAIRSPLIT_EMAIL_ENABLED:false}
+    from: ${FAIRSPLIT_EMAIL_FROM:}
+  security:
+    jwt:
+      secret: ${FAIRSPLIT_JWT_SECRET:}

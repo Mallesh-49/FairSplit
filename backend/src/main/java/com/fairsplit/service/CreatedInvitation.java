@@ -7,6 +7,8 @@ public record CreatedInvitation(
         Long groupId,
         String invitedEmail,
         String token,
-        LocalDateTime expiresAt
+        LocalDateTime expiresAt,
+        String invitationUrl,
+        boolean emailSent
 ) {
 }
